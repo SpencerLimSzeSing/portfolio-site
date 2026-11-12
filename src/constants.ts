@@ -264,3 +264,10 @@ export const CERTIFICATIONS = [
   'Intermediate SQL | DataCamp | 2025',
   'Data Visualization and Dashboards with Excel and Cognos | Coursera | 2023'
 ];
+
+export const LANGUAGES = [
+  'English (Fluent)',
+  'Malay (Fluent)',
+  'Chinese (Fluent)',
+  'Cantonese (Fluent)'
+];
