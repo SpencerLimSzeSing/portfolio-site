@@ -123,6 +123,28 @@ export const PROJECTS: Project[] = [
     color: '#4285F4',
     detailedInsights: 'Uncovered climate-driven agricultural risks by analyzing global temperature trends, extreme weather patterns, and crop productivity using cloud analytics.',
     repoUrl: 'https://github.com/SpencerLimSzeSing/SQL-GoogleBigQuery-Projects'
+  },
+  {   
+    id: 'olist-ecommerce-analytics',
+    title: 'E-Commerce Marketplace Performance & Operations Analytics',
+    description: 'An end-to-end Power BI analytics project analyzing Brazilian e-commerce marketplace performance, customer purchasing behaviour, product sales, delivery efficiency, and customer satisfaction.',
+    tags: [
+      'SQL',
+      'Power BI',
+      'DAX',
+      'Power Query',
+      'Data Modeling',
+      'Business Intelligence',
+      'E-commerce Analytics'
+    ],
+    category: 'DATA VISUALIZATION',
+    image: 'https://images.unsplash.com/photo-1713646778050-2213b4140e6b?q=80&w=1331&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', 
+    stars: 0,        
+    forks: 0,        
+    language: 'DAX',
+    color: '#4285F4',
+    detailedInsights: 'Developed interactive dashboards to evaluate marketplace performance through key business KPIs, including GMV, Average Order Value, repeat purchase rate, delivery performance, and customer review scores. Transformed raw transactional data using Power Query, established data model relationships, and implemented DAX measures to support commercial and operational analysis.',
+    repoUrl: 'https://github.com/SpencerLimSzeSing/Ecommerce_Analytics'
   }, 
 ];
 
