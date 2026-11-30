@@ -145,7 +145,7 @@ export const PROJECTS: Project[] = [
     color: '#4285F4',
     detailedInsights: 'Developed interactive dashboards to evaluate marketplace performance through key business KPIs, including GMV, Average Order Value, repeat purchase rate, delivery performance, and customer review scores. Transformed raw transactional data using Power Query, established data model relationships, and implemented DAX measures to support commercial and operational analysis.',
     repoUrl: 'https://github.com/SpencerLimSzeSing/Ecommerce_Analytics',
-    streamlitUrl: 'https://app.powerbi.com/reportEmbed?reportId=e2ac5f6d-176c-4a54-b36a-3d3841f328a3&autoAuth=true&ctid=e0793d39-0939-496d-b129-198edd916feb'
+    powerBiUrl: 'https://app.powerbi.com/reportEmbed?reportId=e2ac5f6d-176c-4a54-b36a-3d3841f328a3&autoAuth=true&ctid=e0793d39-0939-496d-b129-198edd916feb'
   }, 
 ];
 
