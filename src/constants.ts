@@ -224,11 +224,11 @@ export const EXPERIENCES: Experience[] = [
     role: 'Business Advisory Associate',
     period: 'July 2024 – Present',
     description: [
-      'Gathered and analyzed business and user requirements to support workflow and system improvements, producing structured functional specifications aligned with stakeholder objectives.',
-      'Maintained 98%+ accuracy processing 40+ daily content pieces, demonstrating strong data quality and validation discipline.',
-      'Collaborated with cross-functional teams across SDLC workflows to align business needs with system implementation.',
-      'Contributed to process improvements by identifying workflow gaps and proposing solutions.',
-      'Prepared process documentation and functional specifications, contributing to requirements-driven initiatives and continuous improvement efforts.',
+      'Review and analyse game promotional content for a global digital platform, applying Trust & Safety policies and content guidelines across English and Mandarin.',
+      'Maintain a 98%+ accuracy rating while processing 40+ operational cases daily, demonstrating strong data quality and validation discipline.',
+      'Assess content against established policies, identify potential violations and apply appropriate review decisions to support platform integrity and policy compliance.',
+      'Follow standardised quality assurance procedures and operational workflows, maintaining consistency in case handling while meeting daily productivity and quality expectations.',
+      'Provide analytical observations and improvement recommendations based on operational trends and case findings to support workflow effectiveness.',
       'Led team bonding and wellness activities to strengthen collaboration and team culture.'
     ]
   },
@@ -248,7 +248,7 @@ export const EXPERIENCES: Experience[] = [
     role: 'R&D Microbiologist',
     period: 'Jan 2021 – Dec 2023',
     description: [
-      'Analyzed large-scale historical datasets to identify patterns, diagnose inconsistencies, and support data-driven operational decisions.',
+      'Analysed historical operational datasets to identify trends, diagnose inconsistencies, and support data-driven operational decisions.',
       'Built Tableau dashboards and automated reporting workflows, reducing reporting turnaround time by 50% and improving visibility into key operational metrics.',
       'Performed root cause analysis and workflow gap analysis to streamline data readiness processes, reducing preparation cycle time from 6 weeks to 4 weeks.',
       'Supported validation of new testing methods through standardized analytical workflows, ensuring data integrity and regulatory compliance.',
@@ -264,7 +264,7 @@ export const EXPERIENCES: Experience[] = [
       'Gathered business requirements from clients and translated them into solution proposals and technical documentation.',
       'Exceeded territory sales targets by 20% by identifying new business opportunities through cold-chain and glove industry data analysis.',
       'Provided on-site technical advice, training and after sales support to clients.',
-      'Identified new business opportunities in the cold chain and glove industry through market analysis.'
+      'Delivered technical consultations, product training and after-sales support, translating technical information into practical solutions for clients.'
     ]
   },
   {
@@ -272,9 +272,9 @@ export const EXPERIENCES: Experience[] = [
     role: 'Microbiologist',
     period: 'Jan 2019 – Dec 2019',
     description: [
-      'Led daily lab operations, equipment maintenance, and certificate of analysis generation per GMP/GLP standards.',
-      'Managed and executed microbiological testing (food, water, pharmaceutical samples) in accordance with international standards (e.g., USP, BP, APHA).',
-      'Processed 30+ samples daily with zero critical errors, ensuring quality and compliance.'
+      'Managed daily laboratory operations, equipment maintenance and Certificate of Analysis (COA) documentation in accordance with GMP/GLP standards.',
+      'Conducted microbiological testing on food, water and pharmaceutical samples following applicable international testing standards.',
+      'Processed 30+ samples daily while maintaining testing accuracy, data integrity and compliance with laboratory quality requirements.'
     ]
   }
 ];
