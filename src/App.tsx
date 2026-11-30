@@ -211,9 +211,26 @@ const getAllTagGroups = (): TagGroup[] => {
   }).filter((group) => group.tags.length > 0);
 };
 
+const METRIC_HIGHLIGHT_REGEX =
+  /(RM\d+[kKmMbB]?|\d+\+?(?:%|\s+(?:daily\s+content\s+pieces|samples\s+daily|Life\s+Science\s+products))|from\s+\d+\s+weeks\s+to\s+\d+\s+weeks|zero\s+critical\s+errors)/gi;
+
+const renderMetricText = (text: string) => {
+  const parts = text.split(METRIC_HIGHLIGHT_REGEX);
+  return parts.map((part, idx) =>
+    idx % 2 === 1 ? (
+      <strong key={idx} className="font-bold text-white">
+        {part}
+      </strong>
+    ) : (
+      <React.Fragment key={idx}>{part}</React.Fragment>
+    )
+  );
+};
+
 const App: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
+  const [expandedExpIndex, setExpandedExpIndex] = useState<number | null>(null);
   const [filter, setFilter] = useState('ALL');
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [copied, setCopied] = useState(false);
@@ -380,20 +397,20 @@ const App: React.FC = () => {
 
               <div className="space-y-10">
                 <p className="text-gray-300 text-lg lg:text-xl leading-[1.8] font-medium text-justify">
-                  My journey began in R&D and Life Sciences, where every decision relied on evidence, experimentation, and precision. Pursuing a Master of Data Science let me bring that same precision to business problems — turning data into decisions through statistical analysis, machine learning, and dashboards that help teams uncover insights, optimize processes, and act with confidence.
+                  My professional journey began in Research & Development and Life Sciences, where accuracy, analytical thinking and evidence-based decision-making were essential. This foundation led me to pursue a Master's in Data Science, where I developed practical skills in data analytics, statistical modeling and machine learning.
                 </p>
                 <p className="text-gray-300 text-lg lg:text-xl leading-[1.8] font-medium text-justify">
-                  Working across Python, SQL, Tableau, Power BI, and cloud platforms: GCP and AWS, I bridge technical analysis with business strategy. Fluent in English, Bahasa Malaysia, and Mandarin.
+                  Today, I combine technical capabilities with business-oriented problem-solving. Working with Python, SQL, Power BI and cloud platforms, I transform raw data into meaningful insights, interactive dashboards and actionable recommendations.
                 </p>
                 <p className="text-gray-300 text-lg lg:text-xl leading-[1.8] font-medium text-justify">
-                  I believe great analytics isn't just about building models — it's about understanding the business problem, asking the right questions, and communicating insights that create real value.
+                  I am particularly interested in using data to solve business problems, improve operational efficiency and support better decision-making. I believe effective analytics goes beyond building models — it is about understanding the problem, communicating insights and creating measurable value.
                 </p>
               </div>
 
               <div className="pt-14 mt-14 border-t border-white/10">
                 <p className="text-[12px] font-black text-gray-500 uppercase tracking-widest mb-4">Core Domain</p>
                 <p className="text-[#06B6D4] text-xl font-bold tracking-tight">
-                  Data Analytics, Business Intelligence, Predictive Analytics, Data Visualization, Process Improvement, Operational Analytics, Machine Learning
+                  Operational Analytics · Business Intelligence · Predictive Analytics · Operational Excellence · Process Improvement · Machine Learning
                 </p>
               </div>
             </div>
@@ -478,7 +495,10 @@ const App: React.FC = () => {
           
            <div className="flex justify-center mt-20">
             <button 
-              onClick={() => setIsResumeOpen(true)}
+              onClick={() => {
+                setExpandedExpIndex(null);
+                setIsResumeOpen(true);
+              }}
                className="bg-[#FBF9F7] text-[#0D1117] px-10 py-4 rounded-full font-black text-xs uppercase tracking-widest hover:scale-105 transition-all flex items-center gap-3"
             >
               Learn More About Me <i className="fas fa-arrow-right"></i>
@@ -647,53 +667,123 @@ const App: React.FC = () => {
 
       {/* RESUME MODAL */}
       {isResumeOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-[#050608]/95 backdrop-blur-xl animate-in fade-in duration-500 overflow-y-auto" onClick={() => setIsResumeOpen(false)}>
-          <div className="bg-[#0D1117] border border-white/10 rounded-[3rem] w-full max-w-7xl my-auto shadow-2xl overflow-hidden flex flex-col lg:flex-row min-h-[80vh]" onClick={(e) => e.stopPropagation()}>
-            <div className="lg:w-1/3 bg-white/5 p-12 border-r border-white/10">
-              <h3 className="text-2xl font-black text-white mb-12">Spencer Lim Sze Sing</h3>
-              <div>
-                <h4 className="text-[10px] font-black text-[#06B6D4] uppercase tracking-widest mb-6">Education</h4>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-[#050608]/95 backdrop-blur-xl animate-in fade-in duration-500" onClick={() => setIsResumeOpen(false)}>
+          <div className="bg-[#0D1117] border border-white/10 rounded-[2.5rem] lg:rounded-[3rem] w-full max-w-7xl max-h-[90vh] lg:h-[85vh] overflow-y-auto lg:overflow-hidden shadow-2xl flex flex-col lg:flex-row" onClick={(e) => e.stopPropagation()}>
+            <div className="lg:w-1/3 shrink-0 bg-white/5 p-8 lg:p-10 border-b lg:border-b-0 lg:border-r border-white/10 lg:overflow-hidden flex flex-col justify-start">
+              <h3 className="text-2xl font-black text-white mb-8">Spencer Lim Sze Sing</h3>
+              <div className="mb-8">
+                <h4 className="text-[10px] font-black text-[#06B6D4] uppercase tracking-widest mb-5">Education</h4>
                 {EDUCATION.map((edu, idx) => (
-                  <div key={idx} className="mb-8">
-                    <p className="text-sm font-extrabold text-white">{edu.degree}</p>
-                    <p className="text-xs text-gray-400 font-bold">{edu.school}</p>
-                    <p className="text-[10px] text-gray-500 mt-1">{edu.year}</p>
-                    <p className="text-[10px] text-gray-500 mt-1">{edu.details}</p>
+                  <div key={idx} className="mb-6 last:mb-0">
+                    <p className="text-sm font-extrabold text-white leading-snug">{edu.degree}</p>
+                    <p className="text-xs text-gray-300 font-bold mt-1">{edu.school}</p>
+                    <p className="text-[11px] text-gray-400 mt-1">{edu.year}</p>
+                    <p className="text-[11px] text-gray-400 mt-1 leading-relaxed">{edu.details}</p>
                   </div>
                 ))}
               </div>
 
-               <div>
-                  <h4 className="text-[10px] font-black text-[#06B6D4] uppercase tracking-widest mb-6">Certifications</h4>
-                  <ul className="space-y-3">
-                    {CERTIFICATIONS.map((cert, idx) => (
-                      <li key={idx} className="text-xs text-white-400 font-bold">
-                        <span className="text-[#06B6D4]">•</span> {cert}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
+              <div>
+                <h4 className="text-[10px] font-black text-[#06B6D4] uppercase tracking-widest mb-5">Certifications</h4>
+                <ul className="space-y-3">
+                  {CERTIFICATIONS.map((cert, idx) => (
+                    <li key={idx} className="text-xs text-gray-200 font-semibold leading-relaxed flex items-start gap-2">
+                      <span className="text-[#06B6D4] shrink-0">•</span>
+                      <span>{cert}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
-            <div className="flex-1 p-12 relative overflow-y-auto">
-              <button onClick={() => setIsResumeOpen(false)} className="absolute top-8 right-8 w-12 h-12 bg-white/5 border border-white/10 rounded-full flex items-center justify-center text-white hover:scale-110 transition-all"><i className="fas fa-times"></i></button>
-              <h3 className="text-4xl font-extrabold text-white mb-12">Professional Experience</h3>
-              <div className="space-y-12">
-                {EXPERIENCES.map((exp, idx) => (
-                  <div key={idx} className="relative pl-8 border-l-2 border-white/5 pb-2">
-                    <div className="absolute left-[-9px] top-0 w-4 h-4 rounded-full bg-[#0D1117] border-4 border-[#8B5CF6]"></div>
-                    <div className="flex justify-between items-start mb-4">
-                      <div>
-                        <h4 className="text-xl font-bold text-white">{exp.role}</h4>
-                        <p className="text-[#06B6D4] text-sm font-extrabold">{exp.company}</p>
+
+            <div className="flex-1 min-h-0 flex flex-col lg:overflow-hidden">
+              <div className="px-8 lg:px-12 pt-8 lg:pt-10 pb-6 border-b border-white/10 flex items-center justify-between gap-4 shrink-0">
+                <div>
+                  <span className="text-[10px] font-black text-[#8B5CF6] uppercase tracking-[0.25em] block mb-1">Career Timeline</span>
+                  <h3 className="text-3xl lg:text-4xl font-extrabold text-white tracking-tight">Professional Experience</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsResumeOpen(false)}
+                  aria-label="Close modal"
+                  className="w-11 h-11 bg-white/5 border border-white/10 rounded-full flex items-center justify-center text-white hover:scale-110 hover:bg-white/10 transition-all shrink-0"
+                >
+                  <i className="fas fa-times"></i>
+                </button>
+              </div>
+
+              <div className="flex-1 lg:overflow-y-auto px-8 lg:px-12 py-8">
+                <div className="relative pl-8 border-l-2 border-[#8B5CF6]/30 space-y-6">
+                  {EXPERIENCES.map((exp, idx) => {
+                    const isExpanded = expandedExpIndex === idx;
+                    return (
+                      <div key={idx} className="relative">
+                        <span
+                          className={`absolute -left-[41px] top-6 w-4 h-4 rounded-full border-4 transition-all duration-300 ${
+                            isExpanded
+                              ? 'bg-[#8B5CF6] border-[#0D1117] ring-4 ring-[#8B5CF6]/25'
+                              : 'bg-[#0D1117] border-[#8B5CF6]/70'
+                          }`}
+                        />
+
+                        <div
+                          className={`rounded-2xl border transition-all duration-300 ${
+                            isExpanded
+                              ? 'bg-white/[0.04] border-[#8B5CF6]/35 shadow-lg shadow-purple-500/5'
+                              : 'bg-white/[0.02] border-white/5 hover:border-white/15 hover:bg-white/[0.035]'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedExpIndex(isExpanded ? null : idx)
+                            }
+                            aria-expanded={isExpanded}
+                            className="w-full p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left cursor-pointer"
+                          >
+                            <div className="space-y-1">
+                              <h4 className="text-lg sm:text-xl font-extrabold text-white tracking-tight">
+                                {exp.role}
+                              </h4>
+                              <p className="text-[#06B6D4] text-sm font-bold tracking-wide">
+                                {exp.company}
+                              </p>
+                            </div>
+
+                            <div className="flex items-center gap-3 self-start sm:self-center shrink-0">
+                              <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest bg-white/5 px-3 py-1.5 rounded-lg border border-white/10">
+                                {exp.period}
+                              </span>
+                              <span className="w-7 h-7 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-300 text-xs">
+                                <i
+                                  className={`fas fa-chevron-down transition-transform duration-300 ${
+                                    isExpanded ? 'rotate-180 text-[#06B6D4]' : ''
+                                  }`}
+                                ></i>
+                              </span>
+                            </div>
+                          </button>
+
+                          {isExpanded && (
+                            <div className="px-5 sm:px-6 pb-6 pt-1 border-t border-white/5">
+                              <ul className="space-y-2.5 pt-3">
+                                {exp.description.map((item, i) => (
+                                  <li
+                                    key={i}
+                                    className="text-gray-300 text-xs sm:text-sm leading-relaxed flex items-start gap-2.5"
+                                  >
+                                    <span className="text-[#8B5CF6] mt-1 text-[10px] shrink-0">•</span>
+                                    <span>{renderMetricText(item)}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
                       </div>
-                      <span className="text-[10px] font-black text-gray-500 uppercase tracking-widest bg-white/5 px-3 py-1.5 rounded-lg border border-white/5">{exp.period}</span>
-                    </div>
-                    <ul className="space-y-3">
-                      {exp.description.map((item, i) => (<li key={i} className="text-gray-400 text-sm leading-relaxed">{item}</li>))}
-                    </ul>
-                  </div>
-                ))}
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </div>
