@@ -13,6 +13,7 @@ export interface Project {
   detailedInsights: string;
   repoUrl: string;
   streamlitUrl?: string;
+  powerBiUrl?: string;
 }
 
 export interface Skill {

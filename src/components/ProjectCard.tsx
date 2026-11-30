@@ -20,7 +20,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onClick }) => {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0D1117] via-transparent to-transparent opacity-60"></div>
         <div className="absolute top-6 left-6">
-          <span className="bg-[#06B6D4]/20 backdrop-blur-md text-[#06B6D4] text-[10px] font-black px-4 py-2 rounded-full uppercase tracking-widest shadow-lg border border-[#06B6D4]/30 group-hover:bg-[#8B5CF6] group-hover:text-white group-hover:border-[#8B5CF6] transition-all duration-500">
+          <span className="bg-[#8B5CF6] backdrop-blur-md text-white text-[10px] font-black px-4 py-2 rounded-full uppercase tracking-widest shadow-lg border border-[#8B5CF6] group-hover:bg-[#0D1117]/85 group-hover:text-[#22D3EE] group-hover:border-[#06B6D4]/50 transition-all duration-500">
             {project.category}
           </span>
         </div>
@@ -36,14 +36,14 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onClick }) => {
 
         <div className="flex flex-wrap gap-2.5 mb-8 mt-auto">
           {project.tags.map(tag => (
-            <span key={tag} className="text-[10px] bg-white/5 text-gray-500 border border-white/5 px-3 py-1.5 rounded-xl font-black uppercase tracking-wider group-hover:text-gray-300 group-hover:border-white/20 transition-all">
+            <span key={tag} className="text-[10px] bg-[#8B5CF6]/20 text-white border border-[#8B5CF6]/50 px-3 py-1.5 rounded-xl font-black uppercase tracking-wider group-hover:bg-[#06B6D4]/10 group-hover:text-[#67E8F9] group-hover:border-[#06B6D4]/25 transition-all">
               {tag}
             </span>
           ))}
         </div>
 
-        <div className="flex items-center justify-between gap-4">
-          <button className="text-transparent bg-clip-text bg-gradient-to-r from-[#06B6D4] to-[#8B5CF6] text-[11px] font-black uppercase tracking-[0.25em] flex items-center gap-3 group-hover:gap-5 transition-all">
+        <div className="flex items-center justify-between gap-2">
+          <button className="text-transparent bg-clip-text bg-gradient-to-r from-[#06B6D4] to-[#8B5CF6] text-[10px] font-black uppercase tracking-[0.15em] flex items-center gap-2 group-hover:gap-3 transition-all whitespace-nowrap">
             Full Case Study <i className="fas fa-arrow-right text-[#8B5CF6]"></i>
           </button>
 
@@ -53,9 +53,21 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onClick }) => {
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest bg-[#EC4899]/10 border border-[#EC4899]/30 text-[#EC4899] px-4 py-2 rounded-xl hover:bg-[#EC4899]/20 hover:border-[#EC4899]/60 transition-all"
+              className="flex items-center justify-center text-center whitespace-nowrap shrink-0 gap-1.5 text-[10px] font-black uppercase tracking-wider bg-[#EC4899]/10 border border-[#EC4899]/30 text-[#EC4899] px-3 py-2 rounded-xl hover:bg-[#EC4899]/20 hover:border-[#EC4899]/60 transition-all"
             >
               <i className="fas fa-external-link-alt"></i> Streamlit
+            </a>
+          )}
+
+          {project.powerBiUrl && (
+            <a
+              href={project.powerBiUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="flex items-center justify-center text-center whitespace-nowrap shrink-0 gap-1.5 text-[10px] font-black uppercase tracking-wider bg-[#F2C811] border border-black text-black px-3 py-2 rounded-xl hover:bg-black hover:text-[#F2C811] hover:border-[#F2C811] transition-all"
+            >
+              <i className="fas fa-external-link-alt"></i> Power BI
             </a>
           )}
         </div>

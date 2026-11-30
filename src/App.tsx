@@ -1,19 +1,284 @@
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { PROJECTS, SKILL_GROUPS, EXPERIENCES, EDUCATION, CERTIFICATIONS } from './constants';
 import { Project } from './types';
 import ProjectCard from './components/ProjectCard';
+import ProjectFilters, { TagGroup } from './components/ProjectFilters';
 import profileImg from './DSC02818.jpg'; 
+
+const TECH_GROUP_DEFINITIONS = [
+  { categoryId: 'DATA VISUALIZATION', label: 'Data Visualization & Analytics' },
+  { categoryId: 'MACHINE LEARNING', label: 'Machine Learning' },
+  { categoryId: 'DEEP LEARNING', label: 'Deep Learning' },
+  { categoryId: 'DATA ENGINEERING', label: 'Data Engineering' },
+];
+
+const PREFERRED_CANONICAL_TAGS: Record<string, string> = {
+  'scikit-learn': 'Scikit-learn',
+};
+
+const EXCLUDED_FILTER_TAGS = new Set([
+  'climate analytics',
+  'e-commerce analytics',
+  'crop yield',
+  'bash',
+  'montage',
+  'scientific computing',
+  'business intelligence',
+  'data modeling',
+  'gcp',
+  'stacking',
+  'linear regression',
+  'logistic regression',
+  'random forest',
+  'naive bayes',
+  'dax',
+  'power query',
+]);
+
+const TAG_GROUP_OVERRIDE: Record<string, string> = {
+  eda: 'DATA VISUALIZATION',
+  streamlit: 'DATA VISUALIZATION',
+  'tf-idf': 'DATA VISUALIZATION',
+  'google bigquery': 'MACHINE LEARNING',
+};
+
+const CATEGORY_TAG_ORDER: Record<string, string[]> = {
+  'DATA VISUALIZATION': [
+    'looker studio',
+    'power bi',
+    'streamlit',
+    'eda',
+    'tf-idf',
+    'sql',
+  ],
+  'MACHINE LEARNING': [
+    'python',
+    'r',
+    'google bigquery',
+    'scikit-learn',
+    'nlp',
+  ],
+};
+
+const TAG_FILTER_EXTRA_PROJECT_IDS: Record<string, Set<string>> = {
+  'scikit-learn': new Set(['revenue-prediction']),
+};
+
+const LINKABLE_ABOUT_GROUPS = new Set([
+  'Data Analytics',
+  'Programming & Data',
+  'Tool',
+  'Machine Learning & Predictive Analytics',
+  'Business Skills',
+]);
+
+const SKILL_TO_PROJECT_FILTER: Record<
+  string,
+  { category: string; tags: string[] }
+> = {
+  // Data Analytics
+  'Statistical Analysis': { category: 'ALL', tags: ['EDA'] },
+  'KPI Development & Reporting': {
+    category: 'DATA VISUALIZATION',
+    tags: ['Power BI'],
+  },
+  'Data Modeling': { category: 'DATA VISUALIZATION', tags: ['Power BI'] },
+  'Data Storytelling & Dashboarding': {
+    category: 'DATA VISUALIZATION',
+    tags: [],
+  },
+  'ETL / ELT': {
+    category: 'ALL',
+    tags: ['SQL', 'Workflow Automation'],
+  },
+  // Programming & Data
+  Python: { category: 'ALL', tags: ['Python'] },
+  SQL: { category: 'ALL', tags: ['SQL'] },
+  R: { category: 'ALL', tags: ['R'] },
+  DAX: { category: 'DATA VISUALIZATION', tags: ['Power BI'] },
+  'Power Query': { category: 'DATA VISUALIZATION', tags: ['Power BI'] },
+  // Tool
+  'Power BI': { category: 'ALL', tags: ['Power BI'] },
+  'Data Studio': { category: 'ALL', tags: ['Looker Studio'] },
+  'Looker Studio': { category: 'ALL', tags: ['Looker Studio'] },
+  Streamlit: { category: 'ALL', tags: ['Streamlit'] },
+  'Google Cloud Platform (GCP)': {
+    category: 'ALL',
+    tags: ['Google BigQuery'],
+  },
+  'Google BigQuery': { category: 'ALL', tags: ['Google BigQuery'] },
+  AWS: { category: 'ALL', tags: ['Workflow Automation'] },
+  // Machine Learning & Predictive Analytics
+  'Predictive Modeling': {
+    category: 'ALL',
+    tags: ['Scikit-learn', 'ANN'],
+  },
+  'Feature Engineering': { category: 'ALL', tags: ['TF-IDF', 'EDA'] },
+  'Regression Analysis': {
+    category: 'ALL',
+    tags: ['Linear Regression', 'Logistic Regression'],
+  },
+  'Ensemble Learning': { category: 'ALL', tags: ['Ensemble Learning'] },
+  ANN: { category: 'ALL', tags: ['ANN'] },
+  'Scikit-learn': { category: 'ALL', tags: ['Scikit-learn'] },
+  TensorFlow: { category: 'ALL', tags: ['TensorFlow'] },
+  Keras: { category: 'ALL', tags: ['Keras'] },
+  // Business Skills
+  'Data Storytelling & Reporting': {
+    category: 'DATA VISUALIZATION',
+    tags: [],
+  },
+};
+
+const normalizeTagKey = (tag: string) => tag.trim().toLowerCase();
+
+const getCanonicalTagLabel = (tag: string) => {
+  const key = normalizeTagKey(tag);
+  return PREFERRED_CANONICAL_TAGS[key] ?? tag;
+};
+
+const projectMatchesTag = (project: Project, selectedTag: string): boolean => {
+  const key = normalizeTagKey(selectedTag);
+  if (project.tags.some((t) => normalizeTagKey(t) === key)) return true;
+  return TAG_FILTER_EXTRA_PROJECT_IDS[key]?.has(project.id) ?? false;
+};
+
+const getUniqueTagsForCategory = (categoryId: string): string[] => {
+  const categoryProjects = PROJECTS.filter((p) => p.category === categoryId);
+  const tagMap = new Map<string, string>();
+
+  categoryProjects.forEach((project) => {
+    project.tags.forEach((rawTag) => {
+      const key = normalizeTagKey(rawTag);
+      if (EXCLUDED_FILTER_TAGS.has(key)) return;
+      if (!tagMap.has(key)) {
+        tagMap.set(key, getCanonicalTagLabel(rawTag));
+      }
+    });
+  });
+
+  return Array.from(tagMap.values()).sort((a, b) =>
+    a.localeCompare(b, undefined, { sensitivity: 'base' })
+  );
+};
+
+const getAllTagGroups = (): TagGroup[] => {
+  const groupTagsMap = new Map<string, Map<string, string>>(
+    TECH_GROUP_DEFINITIONS.map((g) => [g.categoryId, new Map<string, string>()])
+  );
+  const seenAcrossGroups = new Set<string>();
+
+  TECH_GROUP_DEFINITIONS.forEach((group) => {
+    getUniqueTagsForCategory(group.categoryId).forEach((tag) => {
+      const key = normalizeTagKey(tag);
+      if (seenAcrossGroups.has(key)) return;
+      seenAcrossGroups.add(key);
+
+      const targetCategoryId = TAG_GROUP_OVERRIDE[key] ?? group.categoryId;
+      const targetMap = groupTagsMap.get(targetCategoryId);
+      if (targetMap && !targetMap.has(key)) {
+        targetMap.set(key, tag);
+      }
+    });
+  });
+
+  return TECH_GROUP_DEFINITIONS.map((group) => {
+    const rawTags = Array.from(
+      groupTagsMap.get(group.categoryId)?.values() ?? []
+    );
+    const customOrder = CATEGORY_TAG_ORDER[group.categoryId];
+    const tags = customOrder
+      ? rawTags.sort((a, b) => {
+          const idxA = customOrder.indexOf(normalizeTagKey(a));
+          const idxB = customOrder.indexOf(normalizeTagKey(b));
+          const orderA = idxA === -1 ? Number.MAX_SAFE_INTEGER : idxA;
+          const orderB = idxB === -1 ? Number.MAX_SAFE_INTEGER : idxB;
+          return orderA !== orderB
+            ? orderA - orderB
+            : a.localeCompare(b, undefined, { sensitivity: 'base' });
+        })
+      : rawTags.sort((a, b) =>
+          a.localeCompare(b, undefined, { sensitivity: 'base' })
+        );
+    const count = PROJECTS.filter((p) => p.category === group.categoryId).length;
+    return {
+      categoryId: group.categoryId,
+      label: group.label,
+      count,
+      tags,
+    };
+  }).filter((group) => group.tags.length > 0);
+};
 
 const App: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
-  const [filter, setFilter] = useState('ALL')
+  const [filter, setFilter] = useState('ALL');
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [copied, setCopied] = useState(false);
 
-  const filteredProjects = filter === 'ALL' 
-    ? PROJECTS 
-    : PROJECTS.filter(p => p.category === filter);
+  const tagGroups = useMemo(() => getAllTagGroups(), []);
+
+  const handleSelectCategory = (categoryId: string) => {
+    setFilter(categoryId);
+    if (categoryId === 'ALL') return;
+
+    const categoryProjects = PROJECTS.filter((p) => p.category === categoryId);
+    setSelectedTags((prev) =>
+      prev.filter((tag) => categoryProjects.some((p) => projectMatchesTag(p, tag)))
+    );
+  };
+
+  const handleToggleTag = (tag: string) => {
+    const targetKey = normalizeTagKey(tag);
+    const isCurrentlySelected = selectedTags.some(
+      (t) => normalizeTagKey(t) === targetKey
+    );
+
+    if (!isCurrentlySelected && filter !== 'ALL') {
+      const activeCategoryHasTag = PROJECTS.some(
+        (p) => p.category === filter && projectMatchesTag(p, tag)
+      );
+      if (!activeCategoryHasTag) {
+        setFilter('ALL');
+      }
+    }
+
+    setSelectedTags((prev) => {
+      const exists = prev.some((t) => normalizeTagKey(t) === targetKey);
+      return exists
+        ? prev.filter((t) => normalizeTagKey(t) !== targetKey)
+        : [...prev, tag];
+    });
+  };
+
+  const handleClearTags = () => {
+    setSelectedTags([]);
+  };
+
+  const handleAboutSkillClick = (skill: string) => {
+    const mapping = SKILL_TO_PROJECT_FILTER[skill];
+    if (!mapping) return;
+    setFilter(mapping.category);
+    setSelectedTags(mapping.tags);
+    document
+      .getElementById('portfolio')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const filteredProjects = useMemo(() => {
+    const byCategory =
+      filter === 'ALL'
+        ? PROJECTS
+        : PROJECTS.filter((p) => p.category === filter);
+
+    if (selectedTags.length === 0) return byCategory;
+
+    return byCategory.filter((project) =>
+      selectedTags.some((selected) => projectMatchesTag(project, selected))
+    );
+  }, [filter, selectedTags]);
     
     const handleCopyEmail = () => {
     const email = "szesinglim@gmail.com";
@@ -128,30 +393,86 @@ const App: React.FC = () => {
               <div className="pt-14 mt-14 border-t border-white/10">
                 <p className="text-[12px] font-black text-gray-500 uppercase tracking-widest mb-4">Core Domain</p>
                 <p className="text-[#06B6D4] text-xl font-bold tracking-tight">
-                  Data Analysis , Process Improvement, Operational Excellence, Life Sciences, Analytical Research, Machine Learning
+                  Data Analytics, Business Intelligence, Predictive Analytics, Data Visualization, Process Improvement, Operational Analytics, Machine Learning
                 </p>
               </div>
             </div>
 
-            <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-10">
-              {SKILL_GROUPS.map((group, idx) => (
-                <div key={idx} className="glass-card rounded-[4rem] p-12 transition-all duration-700 group relative overflow-hidden flex flex-col justify-center">
-                  <div className="absolute inset-0 bg-gradient-to-br from-[#8B5CF6]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                  <div className="flex items-center gap-6 mb-12 relative z-10">
-                    <div className="text-[#06B6D4] text-3xl group-hover:text-[#EC4899] group-hover:scale-110 transition-all duration-500">
-                      <i className={group.icon}></i>
+            <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+              {SKILL_GROUPS.map((group, idx) => {
+                const renderCard = (
+                  card: { title: string; icon: string; skills: string[] },
+                  stackRole?: 'top' | 'bottom'
+                ) => (
+                  <div
+                    className={`glass-card transition-all duration-700 group relative overflow-hidden flex flex-col items-start justify-start text-left ${
+                      stackRole === 'top'
+                        ? 'rounded-[2.25rem] px-7 py-6'
+                        : stackRole === 'bottom'
+                        ? 'rounded-[2.5rem] p-8 flex-1'
+                        : 'rounded-[3.5rem] p-10 h-full'
+                    }`}
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-br from-[#8B5CF6]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div
+                      className={`flex items-center gap-4 relative z-10 w-full ${
+                        stackRole === 'top'
+                          ? 'mb-4'
+                          : stackRole === 'bottom'
+                          ? 'mb-5'
+                          : 'mb-8'
+                      }`}
+                    >
+                      <div className="text-[#06B6D4] text-2xl group-hover:text-[#EC4899] group-hover:scale-110 transition-all duration-500 shrink-0">
+                        <i className={card.icon}></i>
+                      </div>
+                      <h4 className="text-sm font-black text-white uppercase tracking-[0.2em] leading-snug text-left">{card.title}</h4>
                     </div>
-                    <h4 className="text-sm font-black text-white uppercase tracking-[0.25em]">{group.title}</h4>
+                    <div className="flex flex-wrap justify-start items-start gap-2.5 relative z-10 w-full">
+                      {card.skills.map((skill) => {
+                        const isLinkable =
+                          LINKABLE_ABOUT_GROUPS.has(card.title) &&
+                          Boolean(SKILL_TO_PROJECT_FILTER[skill]);
+
+                        if (isLinkable) {
+                          return (
+                            <button
+                              key={skill}
+                              type="button"
+                              onClick={() => handleAboutSkillClick(skill)}
+                              title={`Filter projects by ${skill}`}
+                              className="text-[11px] font-black bg-white/5 text-gray-200 border border-white/10 px-3.5 py-2 rounded-2xl uppercase tracking-wider hover:text-white hover:bg-gradient-to-r hover:from-[#06B6D4]/25 hover:to-[#8B5CF6]/30 hover:border-[#06B6D4]/60 hover:scale-105 active:scale-95 transition-all cursor-pointer inline-flex items-center gap-2 text-left leading-snug max-w-full"
+                            >
+                              <span>{skill}</span>
+                              <i className="fas fa-arrow-up-right-from-square text-[9px] text-[#06B6D4] shrink-0"></i>
+                            </button>
+                          );
+                        }
+
+                        return (
+                          <span
+                            key={skill}
+                            className="text-[11px] font-black bg-white/5 text-gray-300 border border-white/5 px-3.5 py-2 rounded-2xl uppercase tracking-wider hover:text-white hover:bg-[#8B5CF6]/20 hover:border-[#8B5CF6]/50 transition-all cursor-default text-left leading-snug max-w-full"
+                          >
+                            {skill}
+                          </span>
+                        );
+                      })}
+                    </div>
                   </div>
-                  <div className="flex flex-wrap gap-3 relative z-10">
-                    {group.skills.map(skill => (
-                      <span key={skill} className="text-[11px] font-black bg-white/5 text-gray-300 border border-white/5 px-4 py-2.5 rounded-2xl uppercase tracking-widest hover:text-white hover:bg-[#8B5CF6]/20 hover:border-[#8B5CF6]/50 transition-all cursor-default">
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
+                );
+
+                if (group.subGroup) {
+                  return (
+                    <div key={idx} className="flex flex-col gap-5 h-full">
+                      {renderCard(group, 'top')}
+                      {renderCard(group.subGroup, 'bottom')}
+                    </div>
+                  );
+                }
+
+                return <React.Fragment key={idx}>{renderCard(group)}</React.Fragment>;
+              })}
             </div>
           </div>
           
@@ -170,35 +491,45 @@ const App: React.FC = () => {
       {/* SECTION 3: PORTFOLIO */}
       <section id="portfolio" className="relative py-40 px-6">
         <div className="max-w-[1600px] mx-auto">
-          <div className="flex flex-col lg:flex-row justify-between items-end gap-12 mb-32">
-            <div className="space-y-6">
+          <div className="space-y-10 mb-16">
+            <div className="space-y-4">
               <span className="text-[#EC4899] text-[12px] font-black uppercase tracking-[0.7em]">Case Studies</span>
               <h2 className="text-6xl lg:text-7xl font-extrabold text-white tracking-tight">Projects</h2>
               <p className="text-gray-400 text-xl font-medium">A selection of my recent work in Data Science.</p>
             </div>
-            
-            <div className="flex flex-wrap gap-3">
-              {['ALL', 'DATA VISUALIZATION', 'MACHINE LEARNING', 'DEEP LEARNING', 'DATA ENGINEERING'].map(cat => (
-                <button 
-                  key={cat}
-                  onClick={() => setFilter(cat)}
-                  className={`px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
-                    filter === cat 
-                      ? 'bg-gradient-to-r from-[#06B6D4] via-[#8B5CF6] to-[#EC4899] text-white border-transparent shadow-lg shadow-purple-500/20' 
-                      : 'bg-white/5 text-gray-500 border border-white/5 hover:border-white/20 hover:text-white'
-                   }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
+
+            <ProjectFilters
+              totalProjectsCount={PROJECTS.length}
+              activeCategory={filter}
+              onSelectCategory={handleSelectCategory}
+              tagGroups={tagGroups}
+              selectedTags={selectedTags}
+              onToggleTag={handleToggleTag}
+              onClearTags={handleClearTags}
+              totalMatching={filteredProjects.length}
+            />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
-            {filteredProjects.map(project => (
-              <ProjectCard key={project.id} project={project} onClick={setSelectedProject} />
-            ))}
-          </div>
+          {filteredProjects.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+              {filteredProjects.map(project => (
+                <ProjectCard key={project.id} project={project} onClick={setSelectedProject} />
+              ))}
+            </div>
+          ) : (
+            <div className="glass-card rounded-[2.5rem] p-12 text-center space-y-4">
+              <p className="text-gray-300 text-lg font-semibold">
+                No projects match all selected technology filters in this category.
+              </p>
+              <button
+                type="button"
+                onClick={handleClearTags}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest bg-gradient-to-r from-[#06B6D4] to-[#8B5CF6] text-white hover:opacity-90 transition-opacity"
+              >
+                <i className="fas fa-times"></i> Clear Technology Filters
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
@@ -300,6 +631,11 @@ const App: React.FC = () => {
                   {selectedProject.streamlitUrl && (
                     <a href={selectedProject.streamlitUrl} target="_blank" rel="noopener noreferrer" className="w-full bg-[#EC4899]/10 border border-[#EC4899]/30 text-[#EC4899] py-5 rounded-[1.5rem] font-black text-sm uppercase tracking-widest transition-all hover:scale-105 hover:bg-[#EC4899]/20 hover:border-[#EC4899]/60 text-center block flex items-center justify-center gap-2">
                       <i className="fas fa-external-link-alt"></i> Streamlit
+                    </a>
+                  )}
+                  {selectedProject.powerBiUrl && (
+                    <a href={selectedProject.powerBiUrl} target="_blank" rel="noopener noreferrer" className="w-full bg-[#F2C811] border border-black text-black py-5 rounded-[1.5rem] font-black text-sm uppercase tracking-widest transition-all hover:scale-105 hover:bg-black hover:text-[#F2C811] hover:border-[#F2C811] text-center flex items-center justify-center gap-2">
+                      <i className="fas fa-external-link-alt"></i> Power BI
                     </a>
                   )}
                 </div>

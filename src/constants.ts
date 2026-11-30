@@ -6,7 +6,7 @@ export const PROJECTS: Project[] = [
     id: 'crop-yield',
     title: 'Crop Yield Prediction',
     description: 'Machine learning model to identify key drivers of global crop yield and to forecast yields across different locations and crop types.',
-    tags: ['Python', 'Machine Learning', 'Crop Yield', 'Scikit-Learn'],
+    tags: ['Python', 'Linear Regression', 'Random Forest', 'Crop Yield', 'Scikit-Learn'],
     category: 'MACHINE LEARNING',
     image: 'https://plus.unsplash.com/premium_photo-1722899516572-409bf979e5d6?q=80&w=1058&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
     stars: 124,
@@ -144,62 +144,75 @@ export const PROJECTS: Project[] = [
     language: 'DAX',
     color: '#4285F4',
     detailedInsights: 'Developed interactive dashboards to evaluate marketplace performance through key business KPIs, including GMV, Average Order Value, repeat purchase rate, delivery performance, and customer review scores. Transformed raw transactional data using Power Query, established data model relationships, and implemented DAX measures to support commercial and operational analysis.',
-    repoUrl: 'https://github.com/SpencerLimSzeSing/Ecommerce_Analytics'
+    repoUrl: 'https://github.com/SpencerLimSzeSing/Ecommerce_Analytics',
+    streamlitUrl: 'https://app.powerbi.com/reportEmbed?reportId=e2ac5f6d-176c-4a54-b36a-3d3841f328a3&autoAuth=true&ctid=e0793d39-0939-496d-b129-198edd916feb'
   }, 
 ];
 
 export const SKILL_GROUPS = [
   {
-    title: 'Machine Learning & Data Analytics',
-    icon: 'fas fa-brain',
+    title: 'Data Analytics',
+    icon: 'fas fa-chart-line',
     skills: [
-      'Statistical Analysis', 
-      'Hypothesis Testing & A/B Testing',
-      'Data Visualization',
-      'Feature Engineering',
-      'Predictive Modeling',
-      'Ensemble Learning',
-      'Dimensionality Reduction',
-      'Clustering',
+      'Statistical Analysis',
+      'Root Cause Analysis',
+      'Hypothesis Testing',
+      'Data Modeling',
+      'KPI Development & Reporting',
       'Data Storytelling & Dashboarding',
-      'ETL / ELT'
-
+      'ETL / ELT',
     ]
   },
   {
-    title: 'Programming',
+    title: 'Programming & Data',
     icon: 'fas fa-code',
     skills: [
       'Python',
       'SQL',
       'R',
-      'Git'
-
-    ]
+      'Git',
+      'DAX',
+      'Power Query',
+    ],
+    subGroup: {
+      title: 'Tool',
+      icon: 'fas fa-wrench',
+      skills: [
+        'Power BI',
+        'Tableau',
+        'Excel',
+        'Data Studio',
+        'Streamlit',
+        'Google Cloud Platform (GCP)',
+        'Google BigQuery',
+        'AWS',
+      ]
+    }
   },
   {
-    title: 'Tools',
-    icon: 'fas fa-flask',
+    title: 'Machine Learning & Predictive Analytics',
+    icon: 'fas fa-brain',
     skills: [
-      'Tableau',
-      'Power BI',
-      'Excel',
-      'Data Studio',
-      'Streamlit',
-      'Jupyter Notebook',
-      'Google Cloud',
-      'AWS'
+      'Predictive Modeling',
+      'Feature Engineering',
+      'Regression Analysis',
+      'Ensemble Learning',
+      'ANN',
+      'Scikit-learn',
+      'TensorFlow',
+      'Keras',
     ]
   },
   {
-    title: 'Project & Communication Skills',
-    icon: 'fas fa-users',
+    title: 'Business Skills',
+    icon: 'fas fa-layer-group',
     skills: [
       'Stakeholder Management',
+      'Process Improvement',
+      'Project Planning & Execution',
       'Business Requirement Gathering',
       'Data Storytelling & Reporting',
-      'Cross-Functional Collaboration',
-      'Project Planning & Execution'
+      'Cross-functional Collaboration',
     ]
   }
 ];
